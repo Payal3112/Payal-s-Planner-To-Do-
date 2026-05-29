@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payal's Cute Career Planner & DSA Hub</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="A comprehensive portfolio daily planner, Striver DSA A2Z sheet tracker, job placement Kanban board, and research organizer styled in a cute hand-drawn ribbon aesthetic.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Itim&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Canvas for Heart & Star Confetti -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- SVG Assets Definitions (Reusable) -->
+  <svg style="display: none;">
+    <defs>
+      <!-- Small Bow / Ribbon -->
+      <g id="svg-bow-element">
+        <!-- Knot -->
+        <path d="M 45 25 Q 50 20 55 25 Q 60 30 55 35 Q 50 40 45 35 Q 40 30 45 25 Z" fill="#800020" stroke="#4a0010" stroke-width="1"/>
+        <!-- Left Loop -->
+        <path d="M 45 27 Q 20 5 15 25 Q 15 45 45 33" fill="#9e1c2e" stroke="#4a0010" stroke-width="1.5"/>
+        <!-- Right Loop -->
+        <path d="M 55 27 Q 80 5 85 25 Q 85 45 55 33" fill="#9e1c2e" stroke="#4a0010" stroke-width="1.5"/>
+        <!-- Left Tail -->
+        <path d="M 46 34 Q 30 50 25 65 Q 35 60 48 42" fill="#800020" stroke="#4a0010" stroke-width="1"/>
+        <!-- Right Tail -->
+        <path d="M 54 34 Q 70 50 75 65 Q 65 60 52 42" fill="#800020" stroke="#4a0010" stroke-width="1"/>
+      </g>
+      
+      <!-- Heart Doodle -->
+      <g id="svg-heart-element">
+        <path d="M 12 5 C 8 0, 0 2, 0 10 C 0 17, 12 24, 12 24 C 12 24, 24 17, 24 10 C 24 2, 16 0, 12 5 Z" fill="#b55c5c" opacity="0.8"/>
+      </g>
+    </defs>
+  </svg>
+
+  <!-- ==========================================================================
+       GREETING SPLASH MODAL (For Payal)
+       ========================================================================== -->
+  <div class="modal-overlay active" id="splash-modal" role="dialog" aria-modal="true" aria-labelledby="splash-title">
+    <div class="modal-content splash-content">
+      <!-- Decorative Velvet Bow on top -->
+      <svg viewBox="0 0 100 70" width="80" height="60" class="splash-bow"><use href="#svg-bow-element"/></svg>
+      <h2 id="splash-title">Bravooo! You got this! 🎀</h2>
+      <div class="splash-greeting-user">Hi, Payal! ✨</div>
+      <p class="splash-text">
+        Welcome to your ultimate <strong>Placement, Internship & Research Planner</strong>. Let's conquer DSA, organize applications, document research, and crush our goals today! 💕
+      </p>
+      
+      <!-- Optional Name Change Input for Customization -->
+      <div class="name-customizer">
+        <label for="user-name-input">Not Payal? Customize Name:</label>
+        <input type="text" id="user-name-input" value="Payal" placeholder="Your name...">
+      </div>
+
+      <button id="splash-go-btn" class="modal-btn save-btn splash-btn">Let's Go! 🌸</button>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MAIN APP INTERFACE
+       ========================================================================== -->
+  <div class="app-layout">
+    
+    <!-- SIDEBAR NAVIGATION MENU -->
+    <nav class="sidebar-nav">
+      <div class="sidebar-brand">
+        <svg viewBox="0 0 100 70" width="40" height="30" class="brand-bow"><use href="#svg-bow-element"/></svg>
+        <span class="brand-name">Payal's Hub</span>
+      </div>
+
+      <div class="nav-links">
+        <button class="nav-item active" data-tab="planner-view">
+          <span class="nav-icon">📅</span> Daily Planner
+        </button>
+        <button class="nav-item" data-tab="calendar-view">
+          <span class="nav-icon">🗓️</span> Calendar Grid
+        </button>
+        <button class="nav-item" data-tab="dsa-view">
+          <span class="nav-icon">💻</span> DSA A2Z Sheet
+        </button>
+        <button class="nav-item" data-tab="jobs-view">
+          <span class="nav-icon">💼</span> Placement Board
+        </button>
+        <button class="nav-item" data-tab="research-view">
+          <span class="nav-icon">🔬</span> Research & Intern
+        </button>
+      </div>
+
+      <div class="sidebar-motto">
+        <span class="sparkle">✨</span> Keep Going! <span class="sparkle">✨</span>
+      </div>
+    </nav>
+
+    <!-- CENTRAL CONTAINER -->
+    <main class="planner-container">
+      
+      <!-- APP HEADER -->
+      <header class="planner-header">
+        <div class="header-left-greeting">
+          <h1 class="main-title" id="greeting-title">Hello, Payal! 🌸</h1>
+          <p class="header-subtitle">Smashing placement goals one task at a time.</p>
+        </div>
+
+        <!-- Date Widget displaying Active Selected Date -->
+        <div class="date-widget-box" id="active-date-trigger" title="Click to view calendar">
+          <span class="date-label">Active Date</span>
+          <div class="date-value" id="current-date-display">--/--/----</div>
+          <svg class="decor-heart-1" viewBox="0 0 24 24" width="16" height="16"><use href="#svg-heart-element"/></svg>
+          <svg class="decor-heart-2" viewBox="0 0 24 24" width="20" height="20"><use href="#svg-heart-element"/></svg>
+        </div>
+      </header>
+
+      <!-- ==========================================================================
+           TAB VIEW 1: DAILY PLANNER
+           ========================================================================== -->
+      <div id="planner-view" class="tab-view active">
+        <div class="planner-grid">
+          
+          <!-- Schedule Panel -->
+          <section class="planner-panel schedule-panel" aria-labelledby="schedule-heading">
+            <h2 id="schedule-heading" class="panel-title">Schedule</h2>
+            <div class="schedule-timeline" id="schedule-list">
+              <!-- Dynamically populated 6:00 to 21:00 -->
+            </div>
+            <div class="schedule-corner-flourish">
+              <svg viewBox="0 0 100 100" width="60" height="60" class="doodle-ribbon">
+                <path d="M 20 80 Q 40 40 80 20 Q 50 50 20 80 Z" fill="none" stroke="#b55c5c" stroke-width="2"/>
+                <path d="M 30 90 Q 50 60 90 30" fill="none" stroke="#b55c5c" stroke-dasharray="3,3" stroke-width="1.5"/>
+                <circle cx="80" cy="20" r="3" fill="#800020"/>
+              </svg>
+            </div>
+          </section>
+
+          <!-- Right Widgets (Scribbles + To-Dos) -->
+          <div class="right-column-container">
+            <!-- Plaid Pad -->
+            <section class="planner-panel plaid-notes-panel" aria-labelledby="notes-heading">
+              <svg class="panel-border-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M 2,2 Q 25,1 50,2 Q 75,1 98,2 Q 99,25 98,50 Q 99,75 98,98 Q 75,99 50,98 Q 25,99 2,98 Q 1,75 2,50 Q 1,25 2,2 Z" 
+                      fill="none" stroke="#a03030" stroke-width="1.5" stroke-dasharray="8, 3, 2, 3" vector-effect="non-scaling-stroke"/>
+              </svg>
+              <svg class="bow-top-center" width="40" height="30" viewBox="0 0 100 70"><use href="#svg-bow-element"/></svg>
+              <svg class="bow-bottom-center" width="40" height="30" viewBox="0 0 100 70"><use href="#svg-bow-element"/></svg>
+              <div class="plaid-heart-decorations">
+                <span class="p-heart ph-1">♥</span><span class="p-heart ph-2">♥</span><span class="p-heart ph-3">♥</span>
+                <span class="p-heart ph-4">♥</span><span class="p-heart ph-5">♥</span><span class="p-heart ph-6">♥</span>
+              </div>
+              <h2 id="notes-heading" class="panel-title">Inspirations & Scribbles</h2>
+              <div class="plaid-content-wrapper">
+                <textarea id="notes-textarea" class="scribbles-textarea" placeholder="Tap here to write down quick placement details, equations, or notes for today..."></textarea>
+              </div>
+            </section>
+
+            <!-- Lined To Do List -->
+            <section class="planner-panel todo-panel" aria-labelledby="todo-heading">
+              <svg class="panel-border-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M 3,3 C 15,1 35,5 50,3 C 65,1 85,5 97,3 C 99,15 95,35 97,50 C 99,65 95,85 97,97 C 85,95 65,99 50,97 C 35,95 15,99 3,97 C 1,85 5,65 3,50 C 1,35 5,15 3,3 Z" 
+                      fill="none" stroke="#800020" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+              </svg>
+              <svg class="bow-corner bow-tl" width="36" height="26" viewBox="0 0 100 70"><use href="#svg-bow-element"/></svg>
+              <svg class="bow-corner bow-tr" width="36" height="26" viewBox="0 0 100 70"><use href="#svg-bow-element"/></svg>
+              <svg class="bow-corner bow-bl" width="36" height="26" viewBox="0 0 100 70"><use href="#svg-bow-element"/></svg>
+              <svg class="bow-corner bow-br" width="36" height="26" viewBox="0 0 100 70"><use href="#svg-bow-element"/></svg>
+
+              <h2 id="todo-heading" class="panel-title">To do list</h2>
+              <div class="todo-lines-container">
+                <ul class="todo-list" id="todo-items-list">
+                  <!-- Dynamic Tasks -->
+                </ul>
+              </div>
+              <form class="todo-form" id="todo-input-form">
+                <input type="text" id="new-todo-input" class="todo-input" placeholder="Write new task..." required maxlength="40">
+                <button type="submit" class="todo-add-btn">Add</button>
+              </form>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==========================================================================
+           TAB VIEW 2: INTERACTIVE MONTHLY CALENDAR
+           ========================================================================== -->
+      <div id="calendar-view" class="tab-view">
+        <section class="planner-panel calendar-panel">
+          <svg class="panel-border-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path d="M 2,2 Q 25,1 50,2 Q 75,1 98,2 Q 99,25 98,50 Q 99,75 98,98 Q 75,99 50,98 Q 25,99 2,98 Q 1,75 2,50 Q 1,25 2,2 Z" 
+                  fill="none" stroke="#800020" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+          </svg>
+          
+          <div class="calendar-header-controls">
+            <button id="prev-month-btn" class="cal-arrow-btn" aria-label="Previous Month">◀</button>
+            <h2 id="calendar-month-year" class="calendar-title-label">Month Year</h2>
+            <button id="next-month-btn" class="cal-arrow-btn" aria-label="Next Month">▶</button>
+          </div>
+
+          <!-- Calendar Grid System -->
+          <div class="calendar-grid-container">
+            <div class="calendar-week-days">
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            <div class="calendar-days-grid" id="calendar-days-grid">
+              <!-- Dynamically populated monthly dates -->
+            </div>
+          </div>
+          
+          <div class="calendar-legend">
+            <span class="legend-item"><span class="legend-heart">♥</span> Days with plans</span>
+            <span class="legend-item"><span class="legend-circle active-day"></span> Active Selected Date</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==========================================================================
+           TAB VIEW 3: STRIVER DSA A2Z SHEET
+           ========================================================================== -->
+      <div id="dsa-view" class="tab-view">
+        <section class="planner-panel dsa-panel">
+          <svg class="panel-border-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path d="M 3,3 C 15,1 35,5 50,3 C 65,1 85,5 97,3 C 99,15 95,35 97,50 C 99,65 95,85 97,97 C 85,95 65,99 50,97 C 35,95 15,99 3,97 C 1,85 5,65 3,50 C 1,35 5,15 3,3 Z" 
+                  fill="none" stroke="#800020" stroke-width="2" vector-effect="non-scaling-stroke"/>
+          </svg>
+
+          <div class="dsa-header">
+            <h2 class="panel-title">Striver A2Z DSA Tracker</h2>
+            <div class="dsa-progress-card">
+              <div class="dsa-progress-text">
+                <span>Placement Prep Progress</span>
+                <span id="dsa-percent-label" class="dsa-bold">0%</span>
+              </div>
+              <div class="dsa-progress-bar-bg">
+                <div class="dsa-progress-bar-fill" id="dsa-bar-fill" style="width: 0%;"></div>
+              </div>
+              <div class="dsa-stats-subtext" id="dsa-ratio-label">0 of 0 Solved</div>
+            </div>
+          </div>
+
+          <!-- DSA Sheets accordion listing -->
+          <div class="dsa-accordion" id="dsa-accordion-list">
+            <!-- Dynamically populated categories of problems -->
+          </div>
+        </section>
+      </div>
+
+      <!-- ==========================================================================
+           TAB VIEW 4: JOB KANBAN BOARD
+           ========================================================================== -->
+      <div id="jobs-view" class="tab-view">
+        <section class="planner-panel jobs-panel">
+          <svg class="panel-border-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path d="M 2,2 Q 25,1 50,2 Q 75,1 98,2 Q 99,25 98,50 Q 99,75 98,98 Q 75,99 50,98 Q 25,99 2,98 Q 1,75 2,50 Q 1,25 2,2 Z" 
+                  fill="none" stroke="#800020" stroke-width="2" vector-effect="non-scaling-stroke"/>
+          </svg>
+
+          <div class="jobs-header">
+            <h2 class="panel-title">Job Application Pipeline</h2>
+            <button id="add-job-btn" class="todo-add-btn">+ Add Company</button>
+          </div>
+
+          <!-- Job Kanban Lanes -->
+          <div class="kanban-board">
+            <!-- Applied Lane -->
+            <div class="kanban-lane" data-status="applied">
+              <div class="lane-header color-applied">Applied <span class="lane-count" id="count-applied">0</span></div>
+              <div class="lane-cards" id="lane-applied"></div>
+            </div>
+            <!-- OA Lane -->
+            <div class="kanban-lane" data-status="oa">
+              <div class="lane-header color-oa">Online Assessment <span class="lane-count" id="count-oa">0</span></div>
+              <div class="lane-cards" id="lane-oa"></div>
+            </div>
+            <!-- Interview Lane -->
+            <div class="kanban-lane" data-status="interview">
+              <div class="lane-header color-interview">Interviews <span class="lane-count" id="count-interview">0</span></div>
+              <div class="lane-cards" id="lane-interview"></div>
+            </div>
+            <!-- Offer Lane -->
+            <div class="kanban-lane" data-status="offer">
+              <div class="lane-header color-offer">Offers 🎉 <span class="lane-count" id="count-offer">0</span></div>
+              <div class="lane-cards" id="lane-offer"></div>
+            </div>
+            <!-- Rejected Lane -->
+            <div class="kanban-lane" data-status="rejected">
+              <div class="lane-header color-rejected">Rejected/Closed <span class="lane-count" id="count-rejected">0</span></div>
+              <div class="lane-cards" id="lane-rejected"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==========================================================================
+           TAB VIEW 5: INTERNSHIP & RESEARCH WORK TRACKER
+           ========================================================================== -->
+      <div id="research-view" class="tab-view">
+        <div class="research-grid">
+          
+          <!-- Internship Milestones & Tasks -->
+          <section class="planner-panel research-panel">
+            <svg class="panel-border-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path d="M 3,3 C 15,1 35,5 50,3 C 65,1 85,5 97,3 C 99,15 95,35 97,50 C 99,65 95,85 97,97 C 85,95 65,99 50,97 C 35,95 15,99 3,97 C 1,85 5,65 3,50 C 1,35 5,15 3,3 Z" 
+                    fill="none" stroke="#800020" stroke-width="2" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <h2 class="panel-title">Internship Log & Goals</h2>
+            
+            <div class="research-section-intro">
+              Track tasks, key objectives, or projects assigned during your internship here.
+            </div>
+
+            <div class="internship-todos-wrapper">
+              <ul class="todo-list" id="intern-goals-list">
+                <!-- Dynamically populated internship logs -->
+              </ul>
+              
+              <form class="todo-form" id="intern-input-form">
+                <input type="text" id="new-intern-input" class="todo-input" placeholder="Add milestone or goal..." required maxlength="50">
+                <button type="submit" class="todo-add-btn">Add</button>
+              </form>
+            </div>
+          </section>
+
+          <!-- Research Manuscript / Thesis Pipeline -->
+          <section class="planner-panel research-panel">
+            <svg class="panel-border-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path d="M 2,2 Q 25,1 50,2 Q 75,1 98,2 Q 99,25 98,50 Q 99,75 98,98 Q 75,99 50,98 Q 25,99 2,98 Q 1,75 2,50 Q 1,25 2,2 Z" 
+                    fill="none" stroke="#800020" stroke-width="2" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <h2 class="panel-title">Research & Publications</h2>
+
+            <!-- Literature Review Sub-card -->
+            <div class="research-subcard">
+              <div class="subcard-title">📖 Lit Review Checklist</div>
+              <ul class="todo-list" id="lit-review-list">
+                <!-- Dynamically populated literature reviews -->
+              </ul>
+              <form class="todo-form" id="lit-input-form">
+                <input type="text" id="new-lit-input" class="todo-input" placeholder="Title/Author of paper..." required>
+                <button type="submit" class="todo-add-btn">Add</button>
+              </form>
+            </div>
+
+            <!-- Paper Writing Progress -->
+            <div class="research-subcard font-body-card">
+              <div class="subcard-title">✍️ Manuscript Pipeline</div>
+              <div class="manuscript-steps" id="manuscript-pipeline-container">
+                <!-- Dynamic progress checks for drafting paper -->
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <!-- UTILITIES / SETTINGS FOOTER -->
+      <footer class="app-footer">
+        <div class="footer-controls">
+          <button id="sound-toggle-btn" class="util-btn sound-enabled">
+            <span class="icon">🔊</span> Sounds: On
+          </button>
+          <button id="clear-board-btn" class="util-btn clear-btn">
+            <span class="icon">🧹</span> Clear Board Data
+          </button>
+        </div>
+        <p class="copyright">Designed with ♥ for Payal</p>
+      </footer>
+    </main>
+
+  </div>
+
+  <!-- ==========================================================================
+       MODALS
+       ========================================================================== -->
+  
+  <!-- Modal 1: Edit Schedule Slot -->
+  <div class="modal-overlay" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-content">
+      <h3 id="modal-title">Edit Schedule Slot</h3>
+      <div class="modal-time-label" id="modal-time-display">12:00</div>
+      <input type="text" id="modal-task-input" class="modal-input" placeholder="What are you planning to do?" maxlength="50">
+      
+      <div class="color-picker-label">Choose Theme</div>
+      <div class="color-options">
+        <button class="color-dot color-default active" data-color="default" style="background-color: var(--primary-color);" aria-label="Burgundy (Default)"></button>
+        <button class="color-dot color-pink" data-color="pink" style="background-color: #e57c82;" aria-label="Soft Pink"></button>
+        <button class="color-dot color-green" data-color="green" style="background-color: #8cb892;" aria-label="Sage Green"></button>
+        <button class="color-dot color-blue" data-color="blue" style="background-color: #8cabc8;" aria-label="Soft Blue"></button>
+        <button class="color-dot color-yellow" data-color="yellow" style="background-color: #dfba7c;" aria-label="Mustard Gold"></button>
+      </div>
+
+      <div class="modal-actions">
+        <button id="modal-cancel-btn" class="modal-btn cancel-btn">Cancel</button>
+        <button id="modal-save-btn" class="modal-btn save-btn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Add Job Application Card -->
+  <div class="modal-overlay" id="job-modal" role="dialog" aria-modal="true" aria-labelledby="job-modal-title">
+    <div class="modal-content">
+      <h3 id="job-modal-title">Add Job Application</h3>
+      <div class="modal-form-group">
+        <label for="job-company">Company Name</label>
+        <input type="text" id="job-company" class="modal-input" placeholder="Google, Microsoft, etc..." required>
+      </div>
+      <div class="modal-form-group">
+        <label for="job-role">Role/Position</label>
+        <input type="text" id="job-role" class="modal-input" placeholder="Software Engineering Intern, SDE-1..." required>
+      </div>
+      <div class="modal-form-group">
+        <label for="job-link">Job Link / ID</label>
+        <input type="text" id="job-link" class="modal-input" placeholder="URL or reference code...">
+      </div>
+      <div class="modal-form-group">
+        <label for="job-status">Pipeline Status</label>
+        <select id="job-status" class="modal-input select-styled">
+          <option value="applied">Applied</option>
+          <option value="oa">Online Assessment</option>
+          <option value="interview">Interviewing</option>
+          <option value="offer">Offer Secured 🎉</option>
+          <option value="rejected">Rejected/Closed</option>
+        </select>
+      </div>
+      <div class="modal-form-group">
+        <label for="job-notes">Notes / Deadlines</label>
+        <input type="text" id="job-notes" class="modal-input" placeholder="E.g., OA deadline: June 5th">
+      </div>
+
+      <div class="modal-actions">
+        <button id="job-cancel-btn" class="modal-btn cancel-btn">Cancel</button>
+        <button id="job-save-btn" class="modal-btn save-btn">Save Application</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
